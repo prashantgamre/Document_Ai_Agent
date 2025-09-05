@@ -1,1 +1,5 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/identify-document-type.ts';
+import '@/ai/flows/ask-follow-up-questions.ts';

@@ -54,32 +54,16 @@ Initial Details: {{{initialDetails}}}
 
 Formulate a list of follow-up questions to gather the missing information from the user. The questions should be clear and concise.
 
-{{#if (eq documentType \"Invoice\")}}
-  Consider asking about:
-  - Customer name and contact information
-  - Items being invoiced
-  - Prices and quantities of each item
-  - Payment terms
-  - Invoice number
-{{/if}}
-
-{{#if (eq documentType \"Resume\")}}
-  Consider asking about:
-  - Work experience (company, dates, job title, responsibilities)
-  - Education (degree, school, graduation date)
-  - Skills
-  - Contact Information
-{{/if}}
-
-{{#if (eq documentType \"Social Media Post\")}}
-  Consider asking about:
-  - The platform for the post (e.g., Facebook, Twitter, LinkedIn)
-  - The message or content of the post
-  - Any specific hashtags to include
-{{/if}}
-
 Return the follow up questions as a JSON array of strings.
 `,
+  config: {
+    model: 'googleai/gemini-2.5-flash',
+    tools: [],
+    toolChoice: 'none',
+    generationConfig: {
+      temperature: 0,
+    },
+  },
 });
 
 const askFollowUpQuestionsFlow = ai.defineFlow(

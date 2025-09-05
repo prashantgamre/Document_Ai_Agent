@@ -36,7 +36,7 @@ User Input: {{{userInput}}}
 Identify the document type and respond ONLY with the document type (e.g., Invoice, Resume, Cover Letter) as a JSON object with a "documentType" key. Do not add any other formatting, or text.
 `,
   config: {
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash-latest',
     generationConfig: {
         responseMimeType: 'application/json',
     }

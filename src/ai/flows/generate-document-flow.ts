@@ -56,7 +56,7 @@ Generate a JSON object representing the document. The structure of the JSON shou
 For example, an invoice should have items, quantities, prices, etc. A resume should have sections for experience, education, skills, etc.
 `,
   config: {
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash-latest',
     generationConfig: {
       temperature: 0.2,
       responseMimeType: 'application/json',

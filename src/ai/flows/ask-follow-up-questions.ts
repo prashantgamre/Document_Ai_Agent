@@ -59,7 +59,7 @@ If sufficient information is already provided, return an empty array for the fol
 Return the follow up questions as a JSON object with a "followUpQuestions" key containing an array of strings.
 `,
   config: {
-    model: 'googleai/gemini-2.5-flash',
+    model: 'googleai/gemini-1.5-flash-latest',
     generationConfig: {
       temperature: 0,
       responseMimeType: 'application/json',

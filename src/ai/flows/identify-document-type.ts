@@ -9,7 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const IdentifyDocumentTypeInputSchema = z.object({
   userInput: z.string().describe('The user input requesting a document.'),
@@ -33,8 +33,14 @@ const prompt = ai.definePrompt({
 
 User Input: {{{userInput}}}
 
-Identify the document type and respond ONLY with the document type (e.g., Invoice, Resume, Cover Letter). Do not add any other formatting, or text.
-`, 
+Identify the document type and respond ONLY with the document type (e.g., Invoice, Resume, Cover Letter) as a JSON object with a "documentType" key. Do not add any other formatting, or text.
+`,
+  config: {
+    model: 'googleai/gemini-2.5-flash',
+    generationConfig: {
+        responseMimeType: 'application/json',
+    }
+  } 
 });
 
 const identifyDocumentTypeFlow = ai.defineFlow(

@@ -11,7 +11,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const AskFollowUpQuestionsInputSchema = z.object({
   documentType: z
@@ -30,7 +30,7 @@ export type AskFollowUpQuestionsInput = z.infer<
 const AskFollowUpQuestionsOutputSchema = z.object({
   followUpQuestions: z
     .array(z.string())
-    .describe('A list of follow-up questions to ask the user.'),
+    .describe('A list of follow-up questions to ask the user. If no questions are needed, return an empty array.'),
 });
 export type AskFollowUpQuestionsOutput = z.infer<
   typeof AskFollowUpQuestionsOutputSchema
@@ -50,18 +50,19 @@ const prompt = ai.definePrompt({
 Based on the type of document the user wants to create and the information they have already provided, identify what additional details are needed.
 
 Document Type: {{{documentType}}}
-Initial Details: {{{initialDetails}}}
+Initial Details:
+{{{JSON.stringify initialDetails}}}
 
 Formulate a list of follow-up questions to gather the missing information from the user. The questions should be clear and concise.
+If sufficient information is already provided, return an empty array for the followUpQuestions field.
 
-Return the follow up questions as a JSON array of strings.
+Return the follow up questions as a JSON object with a "followUpQuestions" key containing an array of strings.
 `,
   config: {
     model: 'googleai/gemini-2.5-flash',
-    tools: [],
-    toolChoice: 'none',
     generationConfig: {
       temperature: 0,
+      responseMimeType: 'application/json',
     },
   },
 });

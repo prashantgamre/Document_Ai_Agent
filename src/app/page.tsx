@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { identifyDocumentType } from '@/ai/flows/identify-document-type';
 import { askFollowUpQuestions } from '@/ai/flows/ask-follow-up-questions';
+import { generateDocument } from '@/ai/flows/generate-document-flow';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { InitialView } from '@/components/docudraft/initial-view';
@@ -27,6 +28,17 @@ export default function Home() {
   const [state, setState] = React.useState<AppState>({ name: 'idle' });
   const { toast } = useToast();
 
+  const processError = (error: any, prefix: string) => {
+    console.error('Error during AI processing:', error);
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+    setState({ name: 'error', message: `${prefix} ${errorMessage}` });
+    toast({
+      variant: 'destructive',
+      title: 'Error',
+      description: 'Could not process your request. Please try again.',
+    });
+  };
+
   const handleInitialSubmit = React.useCallback(async (prompt: string) => {
     setState({ name: 'loading', message: 'Analyzing your request...' });
     try {
@@ -48,43 +60,36 @@ export default function Home() {
         });
       } else {
         setState({ name: 'loading', message: 'Generating your document...' });
-        // No questions needed, show the initial prompt as the result
-        setTimeout(() => {
-          setState({
-            name: 'result',
-            data: { 
-              documentType,
-              details: "No additional information was required.",
-              initialRequest: prompt 
-            },
+        try {
+          const { documentData } = await generateDocument({
             documentType,
+            details: { userRequest: prompt },
           });
-        }, 1500);
+          setState({ name: 'result', data: documentData, documentType });
+        } catch (genError) {
+          processError(genError, 'Failed to generate your document.');
+        }
       }
     } catch (error) {
-      console.error('Error during AI processing:', error);
-      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
-      setState({ name: 'error', message: `Failed to process your request. ${errorMessage}` });
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not process your request. Please try again.',
-      });
+      processError(error, 'Failed to process your request.');
     }
   }, [toast]);
 
   const handleFollowUpSubmit = React.useCallback(
-    (answers: Record<string, string>, initialPrompt: string, documentType: string) => {
+    async (answers: Record<string, string>, initialPrompt: string, documentType: string) => {
       setState({ name: 'loading', message: 'Drafting your document...' });
 
-      setTimeout(() => {
-        const finalData = {
-          documentType,
-          initialRequest: initialPrompt,
-          ...answers,
-        };
-        setState({ name: 'result', data: finalData, documentType });
-      }, 1500);
+      const allDetails = {
+        initialRequest: initialPrompt,
+        ...answers,
+      };
+
+      try {
+        const { documentData } = await generateDocument({ documentType, details: allDetails });
+        setState({ name: 'result', data: documentData, documentType });
+      } catch (error) {
+        processError(error, 'Failed to create your document.');
+      }
     },
     []
   );
